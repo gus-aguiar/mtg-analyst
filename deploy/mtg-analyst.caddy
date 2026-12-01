@@ -1,0 +1,6 @@
+# /opt/edge/sites/mtg-analyst.caddy
+analyst.72-60-148-65.sslip.io {
+	reverse_proxy mtg-analyst-web:8080
+	import sec_headers
+	import access_log
+}

@@ -1,0 +1,33 @@
+# /opt/mtg-analyst/compose.yaml (= este arquivo) — analisador estático (repo público gus-aguiar/mtg-analyst).
+#
+# Imagem buildada fora da VPS (1 vCPU) e carregada com docker load:
+#   docker build -t mtg-analyst:<sha> -t mtg-analyst:latest .
+#   docker save mtg-analyst:<sha> mtg-analyst:latest | gzip -1 | ssh minha-vps 'gunzip | docker load'
+#   ssh minha-vps 'cd /opt/mtg-analyst && TAG=<sha> docker compose up -d --no-build --wait'
+# Rollback: TAG=<sha anterior> docker compose up -d --no-build --wait
+#
+# Sem porta publicada: a borda (/opt/edge) alcança mtg-analyst-web:8080.
+# Sem segredos nem dados: não há .env nem volume (nada a fazer backup).
+name: mtg-analyst
+
+services:
+  web:
+    image: mtg-analyst:${TAG:-latest}
+    container_name: mtg-analyst-web
+    restart: unless-stopped
+    networks:
+      edge:
+        aliases: [mtg-analyst-web]
+    mem_limit: 64m
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /config
+      - /data
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  edge:
+    external: true
+    name: edge
