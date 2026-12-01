@@ -1,0 +1,6 @@
+*
+!deploy/Caddyfile
+!web/index.html
+!web/app.js
+!web/data.js
+!web/style.css
